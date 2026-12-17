@@ -1,7 +1,7 @@
 appname               = model3d
-version               = 1.0.2
+version               = 2.0.0
 display_name          = 3D 模型预览
-desc                  = 预览 STL/OBJ/3MF/PLY/GLB/STEP/IGES 等三维模型
+desc                  = 预览 STL/OBJ/3MF/PLY/GLB/FBX/STEP/IGES，支持任意角度剖切封口、表面测距、零件爆炸图与动画播放
 platform              = x86
 source                = thirdparty
 maintainer            = huangchufeng
@@ -12,5 +12,5 @@ service_port          = 8901
 checkport             = false
 ctl_stop              = true
 disable_authorization_path = false
-changelog             = 1.0.2：改为新标签打开(避免https下iframe被拦)、开放启停状态与文件夹授权
+changelog             = 2.0.0：新增视角预设与角度输入、任意角度剖切与实体封口、表面两点测距(mm/cm/m)、零件显隐与爆炸图、线框/半透明/着色/材质四种显示模式、FBX/GLB 动画播放
 micro_app             = true

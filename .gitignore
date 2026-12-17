@@ -13,3 +13,5 @@ server/env
 .venv/
 __pycache__/
 public/wasm/
+
+fpkbuild/*.fpk
