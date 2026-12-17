@@ -1,9 +1,5 @@
 # 3D 模型预览器 v2
 
-在线体验：https://3d.geekhuang.com/ （支持上传模型生成分享链接，单文件 ≤ 1GB）
-
-许可证：MIT（见 LICENSE）。
-
 纯前端静态网页：拖拽或选择本地 3D 模型即可预览。基于 **Vite + three.js**，STEP/IGES 通过本地打包的 `occt-import-js` WASM 解析，**无运行时 CDN**，`dist/` 可完全离线使用。
 
 ## 功能
@@ -56,7 +52,7 @@
 ├── package.json          # v2.0.0
 ├── vite.config.js        # base: '/'，产物输出到 dist/
 ├── public/
-│   ├── samples/cube.stl
+│   ├── samples/seat.step
 │   └── wasm/             # occt WASM（构建时写入）
 ├── scripts/copy-wasm.js
 ├── src/
@@ -86,7 +82,7 @@ npm run build        # 生成 dist/
 1. `npm run build` 得到 `dist/`。
 2. 将整个 `dist` 交给任意静态服务器（站点根路径）。
 3. `base: '/'`，适合挂在站点根（如 `https://3d.geekhuang.com/`）或 fpk 的 8901 根路径。
-4. 确认 `dist/wasm/occt-import-js.js`、`.wasm` 与 `dist/samples/cube.stl` 存在。
+4. 确认 `dist/wasm/occt-import-js.js`、`.wasm` 与 `dist/samples/seat.step` 存在。
 
 本地验证（注意：不要长时间阻塞挂起 http.server；用完即退）：
 
@@ -117,36 +113,13 @@ cd dist && timeout 8 python3 -m http.server 8901 --bind 127.0.0.1
 - **上传分享**：前端校验文件 ≤ **1 GiB**（1,073,741,824 字节），超限中文提示且不发请求；用 `XMLHttpRequest` 上传并显示百分比进度；成功弹出分享面板（完整链接、「复制链接」、「关闭」）。
 - **分享链接**：优先使用接口返回的 `link`，否则回退为 `location.origin + /m/{id}`。
 - **深链**：支持 `/m/<id>`（nginx 需回 `index.html`）与查询参数 `?m=<id>`；拉取元信息与文件后走现有本地加载流程；深链页提供「复制链接」。
-- 深链页提供「下载模型」按钮（`/api/model/{id}/file?dl=1`，`Content-Disposition: attachment`），可直接取回原始文件。
 - 云端文案全中文；不涉及登录；v2 剖切 / 测距 / 爆炸 / FBX 动画 / 显示模式等功能全部保留。
-
-
-## 后端（七牛私桶同步）
-
-`server/server.py` 是 FastAPI 后端，供 `https://3d.geekhuang.com` 的 `/api/` 使用，实现：
-
-- `POST /api/upload` 原始二进制流式接收，单文件上限 1 GiB，格式白名单（stl/obj/3mf/ply/glb/gltf/fbx/step/stp/iges/igs），无口令；
-- 文件先写到香港服务器本地目录，后台线程用 S3 协议（`s3.cn-south-1.qiniucs.com`）分片同步到七牛**私有桶**（`geekhuang-3d-models`，不绑定公开域名）；
-- 本地文件保留 1 天后自动清理（后台线程每 30 秒检查并重试未完成的同步），元数据保留在 SQLite；
-- 链接 `/api/model/{id}/file` 支持 Range（`206`）：本地已清理后自动从七牛私有桶回源流式取回，分享链接不会过期；
-- 上传需经 nginx 关闭请求缓冲（`proxy_request_buffering off`）与 `client_max_body_size 1025m`，`/api/upload` 超时设长。
-
-部署示例（不包含任何密钥）：
-
-```bash
-python3 -m venv .venv && .venv/bin/pip install -r server/requirements.txt
-cp server/env.example server/env            # 修改站点域名 / 数据目录 / 桶
-cp server/qiniu_creds.ini.example server/qiniu_creds.ini   # 两行：ac=... sk=...，chmod 600
-cd server && ../.venv/bin/uvicorn server:app --host 127.0.0.1 --port 18450
-```
-
-systemd、nginx 配置模板见 `server/`。七牛 AK/SK 只存服务器本地文件，未入库。
 
 ## 冒烟检查（v2）
 
 本机构建后用 Playwright 短时服务实测（`PLAYWRIGHT_BROWSERS_PATH` 指向本机浏览器缓存）：
 
-- 加载示例 `cube.stl` 成功（12 三角面 / 36 顶点）
+- 加载示例 `seat.step`（蓝色PVC管坐垫，77,294 三角面 / 29 个零件）成功
 - 封闭实体判定为封闭；开启剖切后无页面报错（模板封口路径生效）
 - 显示模式线框 / 半透明 / 着色 / 材质可切换；无贴图时材质回退到着色并提示
 - 测量模式两点点击可生成一条距离记录

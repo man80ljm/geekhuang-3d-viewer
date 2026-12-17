@@ -291,18 +291,19 @@ async function loadAndShow(file, companions = []) {
 }
 
 async function loadSample() {
-  setLoading(true, '正在加载示例立方体…');
+  const sampleName = '蓝色PVC管坐垫_含铁架.step';
+  setLoading(true, '正在加载示例 STEP 模型…');
   const t0 = performance.now();
   try {
-    const url = new URL('samples/cube.stl', window.location.href).href;
+    const url = new URL('samples/seat.step', window.location.href).href;
     const res = await fetch(url);
     if (!res.ok) throw new Error(`示例文件请求失败（HTTP ${res.status}）`);
     const blob = await res.blob();
-    const file = new File([blob], 'cube.stl', { type: 'model/stl' });
-    const { object, animations } = await loadModelFile(file, 'cube.stl');
+    const file = new File([blob], sampleName, { type: 'model/step' });
+    const { object, animations } = await loadModelFile(file, sampleName);
     const stats = viewer.setModel(object, animations);
-    onModelLoaded(stats, 'cube.stl（示例）', performance.now() - t0);
-    showToast('已加载示例立方体 STL');
+    onModelLoaded(stats, `${sampleName}（示例）`, performance.now() - t0);
+    showToast('已加载示例 STEP 模型：蓝色PVC管坐垫');
   } catch (err) {
     console.error(err);
     showToast(err?.message || '示例加载失败', true);
