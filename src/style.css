@@ -607,6 +607,19 @@ html[data-theme='light'] .share-panel {
     display: none;
   }
 
+  #btn-upload span,
+  #btn-download span,
+  #btn-copy-link span {
+    display: inline;
+  }
+
+  #btn-upload,
+  #btn-download,
+  #btn-copy-link {
+    padding: 0.5rem 0.65rem;
+    white-space: nowrap;
+  }
+
   .tool-btn {
     padding: 0.5rem;
   }
@@ -644,3 +657,11 @@ html[data-theme='light'] .share-panel {
 }
 
 a.tool-btn { text-decoration: none; }
+
+.tool-btn-primary,
+.tool-btn-primary:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+  font-weight: 650;
+}
