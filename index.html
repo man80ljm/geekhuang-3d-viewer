@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="color-scheme" content="dark light" />
+    <title>3D 模型预览器</title>
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="viewport"></canvas>
+
+      <header class="top-bar">
+        <div class="brand">3D 模型预览器</div>
+        <div class="toolbar" role="toolbar" aria-label="视图工具">
+          <button type="button" id="btn-open" class="tool-btn" title="打开文件">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6a2 2 0 0 1 2-2h5l2 2h5a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6z"/><path d="M12 11v6M9 14h6"/></svg>
+            <span>打开</span>
+          </button>
+          <button type="button" id="btn-sample" class="tool-btn" title="加载示例立方体">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3 7v10l9 5 9-5V7l-9-5z"/><path d="M12 12 3 7M12 12l9-5M12 12v10"/></svg>
+            <span>示例</span>
+          </button>
+          <button type="button" id="btn-reset" class="tool-btn" title="重置视角">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
+            <span>重置</span>
+          </button>
+          <button type="button" id="btn-grid" class="tool-btn is-active" title="显示/隐藏网格与坐标轴" aria-pressed="true">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4z"/><path d="M4 12h16M12 4v16"/></svg>
+            <span>网格</span>
+          </button>
+          <button type="button" id="btn-autorotate" class="tool-btn" title="自动旋转" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a8 8 0 1 1-7.5 5.2"/><path d="M4 4v5h5"/></svg>
+            <span>旋转</span>
+          </button>
+          <button type="button" id="btn-panel" class="tool-btn is-active" title="显示/隐藏控制面板" aria-pressed="true">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+            <span>面板</span>
+          </button>
+          <button type="button" id="btn-theme" class="tool-btn" title="切换深浅色主题">
+            <svg viewBox="0 0 24 24" aria-hidden="true" class="icon-sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true" class="icon-moon"><path d="M21 14.5A8.5 8.5 0 1 1 9.5 3 7 7 0 0 0 21 14.5z"/></svg>
+            <span>主题</span>
+          </button>
+          <button type="button" id="btn-upload" class="tool-btn" title="上传分享" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M8 8l4-4 4 4"/><path d="M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>
+            <span>上传分享</span>
+          </button>
+          <button type="button" id="btn-copy-link" class="tool-btn" title="复制当前分享链接" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M4 16V6a2 2 0 0 1 2-2h10"/></svg>
+            <span>复制链接</span>
+          </button>
+        </div>
+      </header>
+
+      <aside class="side-panel" id="side-panel" aria-label="控制面板">
+        <div class="side-panel-inner">
+          <details class="panel-section" open>
+            <summary>视角</summary>
+            <div class="panel-body">
+              <div class="btn-grid" id="view-presets">
+                <button type="button" data-view="front">前</button>
+                <button type="button" data-view="back">后</button>
+                <button type="button" data-view="left">左</button>
+                <button type="button" data-view="right">右</button>
+                <button type="button" data-view="top">顶</button>
+                <button type="button" data-view="bottom">底</button>
+                <button type="button" data-view="iso">等轴</button>
+              </div>
+              <div class="field-row">
+                <label>水平角°</label>
+                <input type="number" id="view-az" value="45" step="1" />
+              </div>
+              <div class="field-row">
+                <label>仰角°</label>
+                <input type="number" id="view-el" value="35" step="1" />
+              </div>
+              <button type="button" class="panel-btn" id="btn-view-apply">应用视角</button>
+            </div>
+          </details>
+
+          <details class="panel-section" open>
+            <summary>显示</summary>
+            <div class="panel-body">
+              <div class="btn-grid display-modes" id="display-modes">
+                <button type="button" data-mode="wireframe">线框</button>
+                <button type="button" data-mode="transparent">半透明</button>
+                <button type="button" data-mode="shaded" class="is-active">着色</button>
+                <button type="button" data-mode="material">材质</button>
+              </div>
+              <p class="hint" id="display-hint" hidden></p>
+            </div>
+          </details>
+
+          <details class="panel-section" open>
+            <summary>剖切</summary>
+            <div class="panel-body">
+              <div class="field-row">
+                <label for="clip-enabled">启用剖切</label>
+                <input type="checkbox" id="clip-enabled" />
+              </div>
+              <div class="field-row">
+                <label for="clip-helper">显示平面</label>
+                <input type="checkbox" id="clip-helper" checked />
+              </div>
+              <div class="field-row stacked">
+                <label>方位角 <span id="clip-az-val">0</span>°</label>
+                <input type="range" id="clip-az" min="0" max="360" value="0" step="1" />
+              </div>
+              <div class="field-row stacked">
+                <label>倾角 <span id="clip-el-val">90</span>°</label>
+                <input type="range" id="clip-el" min="-90" max="90" value="90" step="1" />
+              </div>
+              <div class="field-row stacked">
+                <label>偏移 <span id="clip-off-val">0</span></label>
+                <input type="range" id="clip-off" min="-100" max="100" value="0" step="0.5" />
+              </div>
+              <button type="button" class="panel-btn" id="btn-clip-flip">翻转平面</button>
+              <p class="hint" id="clip-hint" hidden></p>
+            </div>
+          </details>
+
+          <details class="panel-section">
+            <summary>测量</summary>
+            <div class="panel-body">
+              <button type="button" class="panel-btn" id="btn-measure" aria-pressed="false">开始测量</button>
+              <div class="field-row">
+                <label>单位</label>
+                <select id="measure-unit">
+                  <option value="mm" selected>毫米 (mm)</option>
+                  <option value="cm">厘米 (cm)</option>
+                  <option value="m">米 (m)</option>
+                </select>
+              </div>
+              <ul class="measure-list" id="measure-list"></ul>
+              <button type="button" class="panel-btn danger" id="btn-measure-clear">清除全部</button>
+              <p class="hint">在模型表面点击两点测距（1 单位 = 1 mm）</p>
+            </div>
+          </details>
+
+          <details class="panel-section" id="section-parts">
+            <summary>零件 / 爆炸</summary>
+            <div class="panel-body">
+              <p class="hint" id="parts-hint">加载多零件模型后可用</p>
+              <ul class="parts-list" id="parts-list"></ul>
+              <div class="field-row">
+                <button type="button" class="panel-btn" id="btn-parts-all">全部显示</button>
+              </div>
+              <div class="field-row stacked" id="explode-controls" hidden>
+                <label>爆炸 <span id="explode-val">0</span></label>
+                <input type="range" id="explode-slider" min="0" max="1" value="0" step="0.01" />
+                <button type="button" class="panel-btn" id="btn-explode-play" aria-pressed="false">自动播放</button>
+              </div>
+            </div>
+          </details>
+
+          <details class="panel-section" id="section-anim" hidden>
+            <summary>动画</summary>
+            <div class="panel-body">
+              <div class="field-row">
+                <label>片段</label>
+                <select id="anim-clip"></select>
+              </div>
+              <div class="anim-controls">
+                <button type="button" class="panel-btn" id="btn-anim-play" aria-pressed="false">播放</button>
+                <select id="anim-speed" title="倍速">
+                  <option value="0.5">0.5×</option>
+                  <option value="1" selected>1×</option>
+                  <option value="2">2×</option>
+                </select>
+              </div>
+              <div class="field-row stacked">
+                <label>进度</label>
+                <input type="range" id="anim-progress" min="0" max="1000" value="0" step="1" />
+              </div>
+            </div>
+          </details>
+        </div>
+      </aside>
+
+      <aside class="info-panel" id="info-panel" aria-live="polite">
+        <div class="info-title">模型信息</div>
+        <dl>
+          <div><dt>文件名</dt><dd id="info-name">—</dd></div>
+          <div><dt>三角面</dt><dd id="info-faces">—</dd></div>
+          <div><dt>顶点</dt><dd id="info-verts">—</dd></div>
+          <div><dt>包围盒</dt><dd id="info-bbox">—</dd></div>
+          <div><dt>加载耗时</dt><dd id="info-time">—</dd></div>
+        </dl>
+      </aside>
+
+      <div id="drop-hint" class="drop-hint" hidden>
+        <p>松开以加载模型</p>
+        <p class="drop-sub">支持 STL / OBJ / 3MF / PLY / GLB / glTF / FBX / STEP / IGES</p>
+      </div>
+
+      <div id="toast" class="toast" hidden role="status"></div>
+
+      <div id="loading" class="loading" hidden>
+        <div class="loading-card">
+          <div class="spinner" aria-hidden="true"></div>
+          <p id="loading-text">正在加载…</p>
+        </div>
+      </div>
+
+      <div id="share-panel" class="share-panel" hidden>
+        <div class="share-card" role="dialog" aria-labelledby="share-title" aria-modal="true">
+          <h2 id="share-title">分享链接</h2>
+          <p class="share-desc">模型已上传，可通过以下链接分享：</p>
+          <input type="text" id="share-link" class="share-link" readonly />
+          <div class="share-actions">
+            <button type="button" class="panel-btn" id="btn-share-copy">复制链接</button>
+            <button type="button" class="panel-btn" id="btn-share-close">关闭</button>
+          </div>
+        </div>
+      </div>
+
+      <input
+        type="file"
+        id="file-input"
+        hidden
+        accept=".stl,.obj,.mtl,.3mf,.ply,.glb,.gltf,.fbx,.step,.stp,.iges,.igs"
+        multiple
+      />
+      <input
+        type="file"
+        id="upload-input"
+        hidden
+        accept=".stl,.obj,.3mf,.ply,.glb,.gltf,.fbx,.step,.stp,.iges,.igs"
+      />
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

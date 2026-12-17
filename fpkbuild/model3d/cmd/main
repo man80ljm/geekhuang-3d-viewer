@@ -1,0 +1,27 @@
+#!/bin/bash
+LOG_FILE="${TRIM_PKGVAR}/info.log"
+mkdir -p "${TRIM_PKGVAR}" 2>/dev/null
+log_msg() { echo "$(date '+%Y-%m-%d %H:%M:%S') - $1" >> "${LOG_FILE}"; }
+
+status() {
+    code=$(curl -s -o /dev/null -m 2 -w '%{http_code}' http://127.0.0.1:8901/ 2>/dev/null)
+    [ "$code" = "200" ]
+}
+
+case "$1" in
+start)
+    if status; then log_msg "3D 预览服务已在 8901 运行"; exit 0; fi
+    log_msg "错误：8901 没有响应，请检查 Docker 容器 model3d-viewer"
+    exit 1
+    ;;
+stop)
+    log_msg "壳包不自停 Docker 容器（docker restart always 由 Docker 管理）"
+    exit 0
+    ;;
+status)
+    if status; then exit 0; else exit 3; fi
+    ;;
+*)
+    exit 1
+    ;;
+esac

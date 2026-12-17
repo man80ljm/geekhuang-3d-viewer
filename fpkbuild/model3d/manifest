@@ -1,0 +1,16 @@
+appname               = model3d
+version               = 1.0.2
+display_name          = 3D 模型预览
+desc                  = 预览 STL/OBJ/3MF/PLY/GLB/STEP/IGES 等三维模型
+platform              = x86
+source                = thirdparty
+maintainer            = huangchufeng
+distributor           = huangchufeng
+desktop_uidir         = ui
+desktop_applaunchname = model3d.main
+service_port          = 8901
+checkport             = false
+ctl_stop              = true
+disable_authorization_path = false
+changelog             = 1.0.2：改为新标签打开(避免https下iframe被拦)、开放启停状态与文件夹授权
+micro_app             = true

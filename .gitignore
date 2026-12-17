@@ -1,0 +1,15 @@
+node_modules/
+dist/
+public/wasm/
+.DS_Store
+*.log
+.vite/
+
+# server secrets / runtime
+server/qiniu_creds.ini
+server/env
+*.db
+*.part
+.venv/
+__pycache__/
+public/wasm/
