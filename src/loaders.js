@@ -24,7 +24,7 @@ function loadOcctScript() {
       return;
     }
     const script = document.createElement('script');
-    script.src = new URL('wasm/occt-import-js.js', window.location.href).href;
+    script.src = new URL('wasm/occt-import-js.js', `${window.location.origin}/`).href;
     script.async = true;
     script.onload = () => {
       if (typeof window.occtimportjs === 'function') resolve(window.occtimportjs);
@@ -42,7 +42,7 @@ async function getOcct() {
   if (!occtPromise) {
     occtPromise = (async () => {
       const factory = await loadOcctScript();
-      const wasm = new URL('wasm/occt-import-js.wasm', window.location.href).href;
+      const wasm = new URL('wasm/occt-import-js.wasm', `${window.location.origin}/`).href;
       return factory({
         locateFile: (path) => (path.endsWith('.wasm') ? wasm : path),
       });

@@ -80,6 +80,10 @@ let clipOffsetScale = 1;
 let cloudEnabled = false;
 /** 深链分享 URL（仅深链页有值） */
 let deepShareUrl = '';
+/** 当前已加载模型的原始 File，可直接上传分享而无需重新选择/解析 */
+let currentModelFile = null;
+/** 当前模型的分享链接：深链模型或已上传模型可直接复用 */
+let currentModelShareUrl = '';
 
 function formatNum(n) {
   return Number(n).toLocaleString('zh-CN');
@@ -277,6 +281,11 @@ async function loadAndShow(file, companions = []) {
     const stats = viewer.setModel(object, animations);
     const ms = performance.now() - t0;
     onModelLoaded(stats, file.name, ms);
+    currentModelFile = file;
+    currentModelShareUrl = '';
+    deepShareUrl = '';
+    els.copyLink.hidden = true;
+    if (els.download) els.download.hidden = true;
     showToast(`已加载 ${file.name}`);
   } catch (err) {
     console.error(err);
@@ -295,7 +304,7 @@ async function loadSample() {
   setLoading(true, '正在加载示例 STEP 模型…');
   const t0 = performance.now();
   try {
-    const url = new URL('samples/seat.step', window.location.href).href;
+    const url = new URL('samples/seat.step', `${window.location.origin}/`).href;
     const res = await fetch(url);
     if (!res.ok) throw new Error(`示例文件请求失败（HTTP ${res.status}）`);
     const blob = await res.blob();
@@ -303,6 +312,11 @@ async function loadSample() {
     const { object, animations } = await loadModelFile(file, sampleName);
     const stats = viewer.setModel(object, animations);
     onModelLoaded(stats, `${sampleName}（示例）`, performance.now() - t0);
+    currentModelFile = file;
+    currentModelShareUrl = '';
+    deepShareUrl = '';
+    els.copyLink.hidden = true;
+    if (els.download) els.download.hidden = true;
     showToast('已加载示例 STEP 模型：蓝色PVC管坐垫');
   } catch (err) {
     console.error(err);
@@ -653,7 +667,7 @@ function uploadFileXhr(file, onProgress) {
   });
 }
 
-async function handleUploadFile(file) {
+async function handleUploadFile(file, { reload = true } = {}) {
   if (!file) return;
   if (!isSupportedName(file.name)) {
     showToast('不支持的文件格式', true);
@@ -678,8 +692,10 @@ async function handleUploadFile(file) {
     setLoading(false);
     showSharePanel(link);
     showToast('上传成功');
-    // 顺便加载到当前视图
-    await loadAndShow(file);
+    currentModelFile = file;
+    // 分享当前已加载的模型时不重新解析；无模型时选文件上传后才加载
+    if (reload) await loadAndShow(file);
+    currentModelShareUrl = link;
   } catch (err) {
     console.error(err);
     showToast(err?.message || '上传失败', true);
@@ -718,15 +734,16 @@ async function loadCloudModel(id) {
     const blob = await fileRes.blob();
     const file = new File([blob], name);
 
+    await loadAndShow(file);
+
     deepShareUrl = `${window.location.origin}${window.location.pathname}${window.location.search}`;
+    currentModelShareUrl = deepShareUrl;
     els.copyLink.hidden = false;
     if (els.download) {
       els.download.href = `/api/model/${encodeURIComponent(id)}/file?dl=1`;
       els.download.setAttribute('download', name);
       els.download.hidden = false;
     }
-
-    await loadAndShow(file);
   } catch (err) {
     console.error(err);
     showToast(err?.message || '模型不存在或链接已失效', true);
@@ -734,8 +751,19 @@ async function loadCloudModel(id) {
   }
 }
 
-els.upload.addEventListener('click', () => {
+els.upload.addEventListener('click', async () => {
   if (!cloudEnabled) return;
+  // 深链/已上传模型：直接展示已有分享链接，不重复上传
+  if (currentModelShareUrl) {
+    showSharePanel(currentModelShareUrl);
+    return;
+  }
+  // 当前已加载模型：直接上传原始 File，不弹选择框、不重新解析
+  if (currentModelFile) {
+    await handleUploadFile(currentModelFile, { reload: false });
+    return;
+  }
+  // 尚未加载任何模型：才弹文件选择框
   els.uploadInput.click();
 });
 
