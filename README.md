@@ -117,6 +117,7 @@ cd dist && timeout 8 python3 -m http.server 8901 --bind 127.0.0.1
 - **上传分享**：前端校验文件 ≤ **1 GiB**（1,073,741,824 字节），超限中文提示且不发请求；用 `XMLHttpRequest` 上传并显示百分比进度；成功弹出分享面板（完整链接、「复制链接」、「关闭」）。
 - **分享链接**：优先使用接口返回的 `link`，否则回退为 `location.origin + /m/{id}`。
 - **深链**：支持 `/m/<id>`（nginx 需回 `index.html`）与查询参数 `?m=<id>`；拉取元信息与文件后走现有本地加载流程；深链页提供「复制链接」。
+- 深链页提供「下载模型」按钮（`/api/model/{id}/file?dl=1`，`Content-Disposition: attachment`），可直接取回原始文件。
 - 云端文案全中文；不涉及登录；v2 剖切 / 测距 / 爆炸 / FBX 动画 / 显示模式等功能全部保留。
 
 

@@ -642,3 +642,5 @@ html[data-theme='light'] .share-panel {
     right: 0.8rem;
   }
 }
+
+a.tool-btn { text-decoration: none; }

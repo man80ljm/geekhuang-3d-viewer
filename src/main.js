@@ -60,6 +60,7 @@ const els = {
   animSpeed: document.getElementById('anim-speed'),
   animProgress: document.getElementById('anim-progress'),
   upload: document.getElementById('btn-upload'),
+  download: document.getElementById('btn-download'),
   copyLink: document.getElementById('btn-copy-link'),
   uploadInput: document.getElementById('upload-input'),
   sharePanel: document.getElementById('share-panel'),
@@ -718,6 +719,11 @@ async function loadCloudModel(id) {
 
     deepShareUrl = `${window.location.origin}${window.location.pathname}${window.location.search}`;
     els.copyLink.hidden = false;
+    if (els.download) {
+      els.download.href = `/api/model/${encodeURIComponent(id)}/file?dl=1`;
+      els.download.setAttribute('download', name);
+      els.download.hidden = false;
+    }
 
     await loadAndShow(file);
   } catch (err) {
@@ -769,6 +775,7 @@ els.copyLink.addEventListener('click', async () => {
     cloudEnabled = false;
     els.upload.hidden = true;
     els.copyLink.hidden = true;
+    if (els.download) els.download.hidden = true;
     return;
   }
 

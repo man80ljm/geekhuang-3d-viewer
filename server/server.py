@@ -182,7 +182,7 @@ def meta(mid: str):
     return row_dict(r)
 
 @app.get("/api/model/{mid}/file")
-def get_file(mid: str, request: Request):
+def get_file(mid: str, request: Request, dl: str = ""):
     r = get_model(mid)
     if not r:
         raise HTTPException(404, "模型不存在或链接已失效")
@@ -190,8 +190,9 @@ def get_file(mid: str, request: Request):
     lp = local_path(mid, ext)
     ctype = MIME.get(ext, "application/octet-stream")
     fn = quote(name)
+    disp = "attachment" if dl else "inline"
     base_headers = {"Accept-Ranges": "bytes", "Content-Type": ctype,
-                    "Content-Disposition": f"inline; filename*=UTF-8''{fn}",
+                    "Content-Disposition": f"{disp}; filename*=UTF-8''{fn}",
                     "Cache-Control": "public, max-age=3600", "Access-Control-Allow-Origin": "*"}
     rng = parse_range(request.headers.get("range"), size)
     def headers_for(start, end):
